@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>直流调谐与振幅频移 · 双端固支硅梁</title>
+<style>
+* {box-sizing:border-box}
+:root {--ink:#172f42;--muted:#4a6473;--teal:#00776d;--blue:#285ba1;--line:#d9e4e5;--red:#bd4236;--wash:#ebf5f2}
+body {margin:0;background:#f5f8f8;color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main {max-width:1120px;margin:auto;padding:26px 26px 56px}
+header {display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+header strong {letter-spacing:.07em;color:var(--teal)}
+a {color:var(--blue);text-underline-offset:4px}
+h1,h2,p {margin:0}
+h1 {font-weight:720;font-size:clamp(26px,3.6vw,40px);line-height:1.3;margin:20px 0 10px}
+h2 {font-size:19px;font-weight:680;line-height:1.4}
+h2 span {margin-right:8px;color:var(--teal);font-size:.85em}
+.intro {color:var(--muted);max-width:920px}
+.presets {display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 12px}
+button {font:inherit;font-size:14px;cursor:pointer;border:1px solid #b9cbce;line-height:1.3;padding:9px 13px;color:var(--ink);background:white;border-radius:20px}
+button[aria-pressed="true"],button:hover {color:white;background:var(--teal);border-color:var(--teal)}
+button:focus-visible,input:focus-visible,summary:focus-visible {outline:3px solid #e6802c;outline-offset:4px}
+.panel {background:white;border:1px solid var(--line);border-radius:15px;padding:20px}
+.four {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.control label {display:flex;align-items:baseline;justify-content:space-between;font-size:14px;gap:8px;font-weight:620;white-space:nowrap}
+.control output {font-size:17px;line-height:1.4;color:var(--teal);font-weight:690}
+input {accent-color:var(--teal);cursor:pointer;width:100%;margin:13px 0 0;height:20px}
+.ctrlFoot {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;border-top:1px solid var(--line);padding-top:13px}
+.ctrlFoot button {flex-shrink:0;color:var(--teal);border:1px solid #b3d2cc;background:var(--wash);font-weight:640}
+.ctrlFoot button:hover {background:var(--teal);color:white}
+.small {font-size:14px;color:var(--muted)}
+.numbers {margin:13px 0 0;background:#173d4e;color:white;border-radius:13px;padding:16px 20px}
+.numbers div {font-size:14px;color:#d1e7e6}
+.numbers b {font-size:clamp(20px,2.15vw,27px);line-height:1.4;display:block;color:white;font-weight:640}
+.comment {border-left:4px solid var(--teal);background:var(--wash);padding:14px 18px;margin:14px 0;font-size:15px}
+.pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.panel p {margin-top:6px}
+.chart {display:block;width:100%;height:auto}
+svg {font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+svg text {font-size:13px;fill:#425e6e}
+.legend {display:flex;gap:10px 18px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:8px 0}
+.legend i {display:inline-block;vertical-align:middle;width:24px;margin-right:5px;border-top:3px solid var(--teal)}
+.legend i.fold {border-top:3px dashed var(--red)}
+.legend i.center {border-top:2px dotted #758997}
+.caption {font-size:15px;padding-top:8px}
+details {margin-top:14px}
+summary {cursor:pointer;color:var(--ink);font-weight:660}
+.math {background:#f4f8fa;border-radius:7px;overflow-wrap:anywhere;padding:10px 12px;font-family:"Cambria Math",Cambria,serif}
+footer {font-size:14px;color:var(--muted);margin-top:18px}
+@media(max-width:900px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:1fr}.chart.narrow{max-width:590px;margin:auto}}
+@media(max-width:540px){main{padding:18px 12px 38px}.panel{padding:14px}.four{gap:14px}.control label{display:block}.control output{display:block}.numbers{padding:14px}.numbers div{font-size:13px}.ctrlFoot{flex-direction:column;align-items:flex-start}.numbers b{font-size:19px}svg text{font-size:15px}.intro{font-size:15px}}
+@media print{body{background:white}.presets,.controls{display:none}main{max-width:none;padding:0}.panel,.numbers{break-inside:avoid}.numbers{background:white;border:1px solid var(--line)}.numbers div,.numbers b{color:var(--ink)}.pair{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>MEMS 学习　/　微梁非线性</strong><span>离线计算　·　<a href="非线性设计.md">公式与实验出处</a>　·　<a href="../mechanics-deep.md">结构设计</a></span></header>
+<h1>偏压使频率降低，驱动为什么还能让峰右倾？</h1>
+<p class="intro">两侧调谐电极改变小振幅刚度，运动时的中面伸长与静电力共同改变峰形。拖动参数，分别观察频率基线、振幅频移和同一驱动频率下可能出现的多个稳态解。</p>
+<noscript>需要浏览器启用本地 JavaScript 才能计算。静态结果见同目录《非线性设计》第 4 节。</noscript>
+<nav class="presets" aria-label="示例工作点">
+<button data-preset="0">无偏压 · 硬化</button>
+<button data-preset="1">部分补偿</button>
+<button data-preset="2">三次项抵消</button>
+<button data-preset="3">抵消后再增大驱动</button>
+<button data-preset="4">过补偿 · 软化</button>
+</nav>
+<section class="panel controls" aria-label="模型输入">
+<div class="four control">
+<div><label for="v">调谐电压 <output id="vv" for="v"></output></label><input id="v" type="range" min="0" max="44" step="0.01" value="0"></div>
+<div><label for="g">每侧间隙 <output id="gg" for="g"></output></label><input id="g" type="range" min="1.35" max="1.8" step=".005" value="1.5"></div>
+<div><label for="q">机械 Q <output id="qq" for="q"></output></label><input id="q" type="range" min="3000" max="30000" step="250" value="12000"></div>
+<div><label for="a">线性峰值 <output id="aa" for="a"></output></label><input id="a" type="range" min="10" max="300" step="1" value="80"></div>
+</div>
+<div class="ctrlFoot">
+<p class="small" id="point"></p>
+<button id="match">只调电压，抵消三次项</button>
+</div>
+</section>
+<section class="numbers four" aria-label="当前工作点">
+<div>小信号频率<b id="f0"></b></div>
+<div>剩余三次刚度占比<b id="residual"></b></div>
+<div>最大响应处的频移<b id="shift"></b></div>
+<div>小信号全线宽<b id="width"></b></div>
+</section>
+<p class="comment" id="guide" aria-live="polite"></p>
+<div class="pair">
+<section class="panel">
+<h2><span>01</span>小信号调谐</h2>
+<p class="small">每个偏置点都从接近零的振幅开始。</p>
+<svg id="base" class="chart narrow" role="img" aria-label="小信号固有频率随电压的变化"></svg>
+<p class="caption" id="baseText"></p>
+</section>
+<section class="panel">
+<h2><span>02</span>同一偏置下的骨架曲线</h2>
+<p class="small">相对于本档小信号频率计算。纵轴随参数自动缩放。</p>
+<svg id="back" class="chart narrow" role="img" aria-label="相对频率偏移随基波位移峰值的变化"></svg>
+<p class="caption" id="backText"></p>
+</section>
+</div>
+<section class="panel">
+<h2><span>03</span>定幅力驱动下的频率响应</h2>
+<p class="small">横轴是驱动频率减去本档小信号频率。沿同一条竖线出现多个交点时，正扫和反扫可能走不同路径。</p>
+<div class="legend"><span><i></i>常规分支</span><span><i class="fold"></i>折返分支</span><span><i class="center"></i>小信号频率</span></div>
+<svg id="response" class="chart" role="img" aria-label="位移振幅随驱动频率偏差的变化"></svg>
+<p id="foldText" class="caption"></p>
+<p class="small">图中展示谐波平衡的稳态解，折返段在本模型的平均方程下不稳定。实际跳点还取决于扫速、初值和噪声。每次改动 Q 或电压，程序会按设定的线性峰值重新求驱动力。折返点按采样区间内的导数变号定位，两个折返点极接近时应回到尖点方程复核。</p>
+</section>
+<details class="panel" open>
+<summary>建议做两次对照</summary>
+<p>先选“三次项抵消”，再选“抵消后再增大驱动”。两次的小信号频率相同。增大位移后，间隙力中的五次及更高阶项仍能使响应左倾并出现折返。</p>
+<p>回到“三次项抵消”，把间隙从 1.500 增至 1.575 μm。电压保持不变，原机械三次刚度约有 21.65% 未被抵消。再按“只调电压”，比较两次补偿电压。</p>
+</details>
+<details class="panel">
+<summary>计算模型与复现条件</summary>
+<p>假设双端固支、无轴荷、面内弯曲。梁长 300 μm，宽 4 μm，厚 20 μm。E = 169 GPa，ρ = 2330 kg/m³。两侧全长调谐电极等间隙、等电位差。独立驱动端提供正弦广义力。线性峰值 A₀ 为相同驱动力下按线性模型预测的共振位移峰值。</p>
+<p class="math">A₀ = FQ/k₁　　d = 1/(2Q)　　δ = (f − f₀)/f₀<br>A(t) = A₀ / √(1+t²)　　δ(t) = z[(A/g)²] + d t</p>
+<p>t 是绘图参数。z 为第 4.2 节的归一化骨架频移，采用完整间隙静电力的基波投影。按 dδ/dt 的符号区分常规和折返分支。梁长方向用辛普森法积分。忽略位移高次谐波、非线性阻尼、边缘电场、初始弯曲、静电不对称和模态间能量交换。仅用于单模态近共振教学。</p>
+<p id="checks" class="small"></p>
+</details>
+<footer>全部数值为假设参数下的计算结果。图形在本机生成，无网络请求。可由同目录 <a href="nonlinear_check.py">nonlinear_check.py</a> 和 <a href="beam_check.py">beam_check.py</a> 复核。</footer>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const text=(id,s)=>{el(id).textContent=s};
+const fmt=(x,n=2)=>Number(x).toFixed(n);
+const sign=x=>(x>0?"+":"")+fmt(x,2);
+const {PI,sqrt,sin,cos,cosh,sinh,expm1,log1p,abs}=Math;
+const E=169e9,L=300e-6,w=4e-6,h=20e-6,Ce=8.8541878128e-12*h*L;
+const root=4.730040744862704, r=(cosh(root)-cos(root))/(sinh(root)-sin(root));
+function raw(x){return cosh(x)-cos(x)-r*(sinh(x)-sin(x))}
+const amp=raw(root/2), nodes=[];
+let j2=0,j4=0,dsq=0;
+const N=128;
+for(let i=0;i<=N;i++){
+  const t=root*i/N,s=(i===0||i===N?1:(i%2?4:2))/(3*N);
+  const p=raw(t)/amp,dp=root*(sinh(t)+sin(t)-r*(cosh(t)-cos(t)))/amp;
+  const z=p*p;
+  nodes.push([z,s*z]);
+  j2+=s*z;j4+=s*z*z;dsq+=s*dp*dp;
+}
+const M=2330*w*h*L*j2,K0=E*h*w**3/12/L**3*root**4*j2,K3=E*h*w*dsq**2/(2*L**3);
+const tune=g=>sqrt(K3*g**5/(4*Ce*j4));
+const freq=(g,v)=>sqrt((K0-2*Ce*j2*v*v/g**3)/M)/(2*PI);
+function solve(g,V,Q,A0){
+  const k=K0-2*Ce*j2*V**2/g**3, f=freq(g,V), m=3*K3*g*g/(8*k), e=Ce*V**2/(k*g**3);
+  const d=.5/Q;
+  function basis(x){
+    let b=0,der=0;
+    for(const [u,uw] of nodes){
+      const t=u*x,a=expm1(-1.5*log1p(-t));
+      b+=uw*a;der+=1.5*uw*u*(1+a)/(1-t);
+    }
+    return [m*x-e*b,m-e*der];
+  }
+  const back=Array.from({length:151},(_,i)=>[2*i,basis((2*i*1e-9/g)**2)[0]*f]);
+  const move=basis((A0/g)**2)[0]*f,half=d*f;
+  const shifts=back.filter(p=>p[0]<=A0*1e9).map(p=>p[1]);
+  const zmin=Math.min(0,move,...shifts),zmax=Math.max(0,move,...shifts);
+  const pad=Math.max(4*half,.1*(zmax-zmin)),xlo=zmin-pad,xhi=zmax+pad;
+  const limit=Math.asinh((zmax-zmin+pad)/half+1);
+  function state(t){
+    const A=A0/sqrt(1+t*t),x=(A/g)**2,[v,dv]=basis(x);
+    return [(v+d*t)*f,A*1e9,d-2*t*x*dv/(1+t*t)];
+  }
+  const paths=[],turns=[];
+  let last=null,oldT=0,arr=[];
+  for(let i=-480;i<=480;i++){
+    const t=sinh(limit*i/480),a=state(t);
+    if(last&&last[2]*a[2]<0){
+      let l=oldT,r=t;
+      for(let j=0;j<32;j++){const mid=(l+r)*.5;if(state(mid)[2]*last[2]>0)l=mid;else r=mid}
+      const fold=state((l+r)*.5);
+      arr.push(fold);paths.push([arr,last[2]<0]);turns.push(fold);arr=[fold];
+    }
+    arr.push(a);last=a;oldT=t;
+  }
+  paths.push([arr,last[2]<0]);
+  return {k,f,back,move,half,paths,turns,xlo,xhi};
+}
+const theme={teal:"#00776d",blue:"#285ba1",red:"#bd4236",grid:"#e1e9eb"};
+function extent(lo,hi){
+  const span=hi-lo||1;
+  return [lo-.09*span,hi+.09*span];
+}
+function graph(id,xlimits,ylimits,lines,dot,xlabel,ylabel,ref=null){
+  const svg=el(id),wide=id==="response";
+  const W=wide?Math.min(1040,Math.max(430,svg.clientWidth||940)):490,H=wide?312:252;
+  const [xl,xh]=xlimits,[yl,yh]=ylimits,l=66,r=W-32,top=32,b=H-48;
+  const X=x=>l+(x-xl)/(xh-xl)*(r-l),Y=y=>b-(y-yl)/(yh-yl)*(b-top);
+  let buf='<defs><clipPath id="box'+id+'"><rect x="'+l+'" y="'+top+'" width="'+(r-l)+'" height="'+(b-top)+'"/></clipPath></defs>';
+  const line=(x,y,s,t,color,style="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+s+'" y2="'+t+'" stroke="'+color+'" '+style+'/>';
+  const label=(x,y,anchor,txt)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+txt+'</text>';
+  buf+=label(l,18,"start",ylabel)+label((l+r)/2,H-5,"middle",xlabel);
+  function ticks(lo,hi,count,vertical){
+    const t=(hi-lo)/count,scale=10**Math.floor(Math.log10(t));
+    const step=[1,2,2.5,5,10].find(x=>x*scale>=t)*scale;
+    for(let j=Math.ceil(lo/step);j<=Math.floor(hi/step);j++){
+      const u=Number((step*j).toPrecision(8));
+      if(vertical)buf+=line(l,Y(u),r,Y(u),theme.grid)+label(l-8,Y(u)+5,"end",u);
+      else buf+=line(X(u),top,X(u),b,theme.grid)+label(X(u),b+19,"middle",u);
+    }
+  }
+  ticks(xl,xh,Math.floor((r-l)/60),false);ticks(yl,yh,5,true);
+  buf+=line(l,top,l,b,"#a8b7bd")+line(l,b,r,b,"#a8b7bd");
+  if(ref!==null)buf+=line(X(ref),top,X(ref),b,"#708796",'stroke-dasharray="3 4" stroke-width="1.6"');
+  if(yl<0&&yh>0)buf+=line(l,Y(0),r,Y(0),"#708796",'stroke-dasharray="3 4"');
+  buf+='<g clip-path="url(#box'+id+')">';
+  for(const [points,color,dash] of lines){
+    const d=points.map(([x,y],i)=>(i?"L":"M")+fmt(X(x),2)+" "+fmt(Y(y),2)).join("");
+    buf+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-linecap="round" stroke-width="2.8" '+(dash?'stroke-dasharray="5 5"':'')+'/>';
+  }
+  buf+='</g><circle cx="'+X(dot[0])+'" cy="'+Y(dot[1])+'" r="5.4" fill="#ee913c" stroke="#fff" stroke-width="2"/>';
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.innerHTML=buf;
+}
+let exact=false;
+function draw(){
+  const g=Number(el("g").value)*1e-6,star=tune(g);
+  const V=exact?star:Number(el("v").value),Q=Number(el("q").value),A=Number(el("a").value);
+  const res=exact?0:1-(V/star)**2;
+  const {k,f,back,move,half,paths,turns,xlo,xhi}=solve(g,V,Q,A*1e-9);
+  const force=A*1e-9*k/Q;
+  text("vv",fmt(V,3)+" V");text("gg",fmt(g*1e6,3)+" μm");text("qq",String(Q));text("aa",A+" nm");
+  text("point","三次抵消点 "+fmt(star,3)+" V，当前驱动力峰值 "+fmt(force*1e12,1)+" pN。线性峰值按 FQ/k₁ 定义。");
+  text("f0",fmt(f/1000,3)+" kHz");text("residual",sign(res*100)+"%");
+  text("shift",sign(move)+" Hz");text("width",fmt(2*half,2)+" Hz");
+  const sense=res>1e-6?"小幅硬化":res< -1e-6?"小幅软化":"三次项抵消";
+  const folds=turns.length;
+  const msg=folds?"当前频响出现 "+folds+" 个折返点。":"在当前驱动力下未发现折返。";
+  text("guide",sense+"。"+(exact?"间隙静电力仍保留五次与更高阶项，振幅增大后骨架会向低频移动。":(res>0&&move<0?"低幅时频率上升，继续增大振幅后高阶软化反超。":"偏压决定的小信号频率与振幅引起的附加偏移应分开读。"))+msg);
+  const baseline=Array.from({length:111},(_,i)=>[i*.4,freq(g,i*.4)/1000]);
+  graph("base",[0,44],extent(freq(g,44)/1000,freq(g,0)/1000),[[baseline,theme.blue,false]],[V,f/1000],"调谐电压（V）","频率（kHz）",star);
+  const bs=back.map(p=>p[1]);
+  graph("back",[0,300],extent(Math.min(...bs),Math.max(...bs)),[[back,theme.teal,false]],[A,move],"位移峰值（nm）","附加频移（Hz）");
+  graph("response",[xlo,xhi],[0,A*1.08],paths.map(([p,b])=>[p,b?theme.red:theme.teal,b]),[move,A],"相对小信号频率的失谐（Hz）","位移峰值（nm）",0);
+  text("baseText","橙点比零偏压低 "+fmt((freq(g,0)-f)/1e3,3)+" kHz。竖虚线为当前间隙的三次抵消电压。");
+  text("backText","橙点取 "+A+" nm。此时附加频移约为小信号全线宽的 "+sign(move/(2*half))+" 倍。");
+  text("foldText",folds?"各折返点的失谐和振幅依次为 "+turns.map(t=>sign(t[0])+" Hz、"+fmt(t[1],1)+" nm").join("　/　")+"。":"当前稳态曲线保持单值。单值响应也可能有显著频移。");
+  text("checks","积分结果 J₂ = "+fmt(j2,6)+"，J₄ = "+fmt(j4,6)+"。当前刚度 "+fmt(k,3)+" N/m，最大位移与间隙之比 "+fmt(A*1e-9/g,3)+"。");
+}
+const buttons=Array.from(document.querySelectorAll("[data-preset]"));
+function selected(n){buttons.forEach((b,i)=>b.setAttribute("aria-pressed",i===n?"true":"false"))}
+function preset(i){
+  const [ratio,a]=[[0,80],[.8,130],[1,200],[1,300],[1.2,110]][i];
+  el("g").value=1.5;el("q").value=12000;el("a").value=a;
+  el("v").value=ratio*tune(1.5e-6);
+  exact=ratio===1;
+  selected(i);draw();
+}
+buttons.forEach((b,i)=>b.addEventListener("click",()=>preset(i)));
+for(const id of ["g","v","q","a"])el(id).addEventListener("input",()=>{
+  if(id==="v"||id==="g")exact=false;selected(-1);draw();
+});
+el("match").addEventListener("click",()=>{
+  el("v").value=tune(Number(el("g").value)*1e-6);
+  exact=true;selected(-1);draw();
+});
+window.addEventListener("resize",draw);
+preset(1);
+</script>
+</body>
+</html>

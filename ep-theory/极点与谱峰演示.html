@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>双谐振器实验台 · 极点与谱峰</title>
+<style>
+:root{--ink:#122d40;--note:#506878;--green:#096b61;--line:#cedbdc;--gold:#ab5510;--red:#ad3f27}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f3f6f6;font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6}
+main{width:min(1180px,94vw);margin:0 auto;padding:26px 0 36px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,34px);line-height:1.35;letter-spacing:.03em}
+h2{font-size:18px}small,.quiet{font-size:13px;color:var(--note)}
+.topline{font-weight:650;color:var(--green);font-size:13px;letter-spacing:.15em;margin-bottom:5px}
+button,select{color:var(--ink);background:#fff;font:inherit;border:1px solid #bdcdcf;border-radius:6px;cursor:pointer;padding:6px 12px;min-height:38px}
+button:hover,select:hover{background:#e6f4f1}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+:focus-visible{outline:3px solid #3b85bd;outline-offset:3px}
+section,.plot,details{background:#fff;border:1px solid var(--line);border-radius:12px}
+.modes{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:18px 0 12px}
+.modes button{font-size:14px}.modes strong{font-size:14px;margin-right:6px}
+#intro{margin-top:8px;color:var(--note)}
+.rig{padding:18px 22px 16px}
+.controlgrid{display:grid;grid-template-columns:repeat(3,1fr) .88fr;gap:30px;align-items:center}
+label{display:block;font-weight:600;font-size:14px}
+select{width:100%;margin-top:5px;font-size:14px}
+output{float:right;color:var(--green);font-weight:650;font-variant-numeric:tabular-nums}
+input{width:100%;accent-color:var(--green);margin:12px 0 0;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;padding-top:15px;border-top:1px solid #e0e7e8;gap:16px}
+.stats span{display:block;font-size:13px;color:var(--note)}
+.stats b{font-variant-numeric:tabular-nums;display:block;font-size:23px;line-height:1.45;font-weight:650}
+#status{display:inline-block;background:#dcf1e8;color:var(--green);border-radius:7px;padding:7px 13px;font-size:14px;font-weight:650}
+#status.warn{color:var(--red);background:#fbe9e3}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.plot{padding:16px 17px 13px;min-width:0}
+.plot svg{display:block;width:100%;height:auto;overflow:visible;margin-top:10px}
+.legend{font-size:13px;display:flex;gap:14px;flex-wrap:wrap;color:var(--note);margin-top:4px}
+.legend span:before{content:'';display:inline-block;height:3px;width:17px;background:var(--green);vertical-align:middle;margin-right:5px}
+.legend span.pole:before{background:var(--gold);height:9px;width:9px;border-radius:50%}
+.legend span.dash:before{background:transparent;height:0;border-top:1.6px dashed var(--gold)}
+.legend span.trail:before{background:#7994ac}
+.legend span.peak:before{height:8px;width:8px;border:1px solid var(--green);transform:rotate(45deg)}
+.caption{font-size:13.5px;color:var(--note);font-variant-numeric:tabular-nums}
+.story{margin:14px 0;padding:13px 19px;border-left:5px solid var(--green);background:white;border-radius:3px 10px 10px 3px}
+.story.warn{border-left-color:var(--red)}
+.line{font-family:Consolas,monospace;font-weight:600;color:#305361;overflow-wrap:anywhere}
+details{padding:12px 18px;font-size:14px}summary{font-weight:600;cursor:pointer}details p{margin:9px 0}
+footer{margin-top:12px;color:var(--note);font-size:13px}
+@media(max-width:850px){.controlgrid,.stats{grid-template-columns:1fr 1fr;gap:15px 22px}.grid{grid-template-columns:1fr}.modes{gap:6px}.rig{padding:15px 17px}.stats b{font-size:20px}}
+@media(max-width:460px){.plot{padding:12px}.legend{font-size:12px;gap:8px}main{padding-top:18px}label{font-size:13px}.stats span{font-size:12px}.stats b{font-size:18px}.controlgrid,.stats{gap:13px}.modes strong{width:100%}.modes button{padding:4px 8px;font-size:13px}.rig{padding:13px}output{float:none;display:block}select{padding:4px;max-width:100%}}
+@media print{body{background:#fff}main{width:100%;padding:0}.modes,details{display:none}.grid{grid-template-columns:1fr 1fr}.controlgrid,.stats{grid-template-columns:repeat(4,1fr)}.plot,.rig{break-inside:avoid}}
+</style>
+<main>
+<header><div><div class="topline">双谐振器实验台　/　线性耦合模</div><h1>极点分开后，为什么仍是单峰？</h1></div><span id="status"></span></header>
+<p id="intro">选一个工况，调耦合、失谐或读出端口。对照左图的复极点与右图的功率峰，观察两个判据分别在哪里成立。</p>
+<div class="modes" id="presets"><strong>工况</strong></div>
+<section class="rig">
+<div class="controlgrid">
+<label>耦合率 J / β <output id="vj" for="j"></output><input type="range" id="j" min="0.50" max="1.80" step="0.001" value="1.05" aria-label="耦合率 J 除以 β"></label>
+<label>平均衰减 α / β <output id="va" for="a"></output><input type="range" id="a" min="0.08" max="0.85" step="0.01" value="0.40" aria-label="平均衰减 α 除以 β"></label>
+<label>裸频半差 d / β <output id="vd" for="d"></output><input type="range" id="d" min="-0.25" max="0.25" step="0.005" value="0" aria-label="裸频半差 d 除以 β"></label>
+<label>驱动 → 读出<select id="port"><option value="21">端 1 → 端 2</option><option value="11">端 1 → 端 1</option><option value="22">端 2 → 端 2</option></select></label>
+</div>
+<div class="stats" aria-live="polite">
+<div><span>极点实部差</span><b id="eig"></b></div><div><span>实频功率峰距</span><b id="sep"></b></div>
+<div><span>最小衰减率</span><b id="margin"></b></div><div><span id="lastlabel">交叉读出双峰边界 J / β</span><b id="threshold"></b></div>
+</div>
+</section>
+<div class="grid">
+<div class="plot">
+<h2>复频率平面</h2>
+<div class="legend"><span class="pole">当前极点</span><span class="trail">扫描 J 的轨迹</span></div>
+<svg id="poles" viewBox="0 0 530 308" role="img" aria-label="极点随着耦合率变化的复频率图"></svg>
+<div class="caption" id="poletext"></div>
+</div>
+<div class="plot">
+<h2>实频轴上的归一化功率</h2>
+<div class="legend"><span>功率</span><span class="peak">局部峰值</span><span class="dash">极点实部</span></div>
+<svg id="spectrum" viewBox="0 0 530 308" role="img" aria-label="给定端口的功率谱与极点实部"></svg>
+<div class="caption" id="peaktext"></div>
+</div>
+</div>
+<div id="story" class="story" aria-live="polite"></div>
+<details>
+<summary>查看公式、单位与模型边界</summary>
+<p>两支路用正的幅度增益率 G 和损耗率 Γ 表示，α = (Γ − G) / 2，β = (Γ + G) / 2。全页按 β 归一化，下列公式取 β = 1。频率 x 相对共同中心，d 为增益侧裸频减损耗侧裸频的一半。时间因子取 exp(−iωt)，上半平面为增长区。</p>
+<p class="line">D = J² + (d + i)²　　z± = −iα ± √D</p>
+<p>响应的共同分母为 (x + iα)² − D。交叉读出分子为 J，端 1 自读出分子为 x + d + i(1 + α)，端 2 自读出分子为 x − d − i(1 − α)。图中绘制响应模的平方，按当前最大值归一化，不显示不同工况的绝对增益。</p>
+<p class="line">J<sub>稳定边界</sub>² = (1 − α²)(1 + d²/α²)　　J<sub>双峰</sub>² = 1 + α² − d² + 3|αd|<sup>2/3</sup></p>
+<p>上式的双峰边界限于交叉读出。自读出在 d = 0 时令 u = (1 + α)²（端 1）或 (1 − α)²（端 2），边界改为下式。</p>
+<p class="line">J<sub>同端双峰</sub>² = 1 − α² − u + √(u² + 4α²u)</p>
+<p>自读出有失谐时，按整个有理函数寻找局部极大值。谱图仅展示线性渐近稳定区，忽略直通、反馈迟滞、增益饱和和测量噪声。竖线给出极点的实部，数学上的双峰未必能被实际仪器分辨。单端口反射还要计入入射直通项。</p>
+</details>
+<footer>教学算例 · 仅在浏览器本地计算 · 对应讲义第 2、4 节</footer>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const presets=[
+  ["单峰，极点已分开",1.05,.40,0,"21"],["双峰",1.20,.40,0,"21"],["二阶 EP",1,.40,0,"21"],
+  ["接近 CP",.925,.40,0,"21"],["改用端 2 自读出",1.05,.40,0,"22"],["失谐越界",.95,.40,.12,"21"]
+];
+presets.forEach(([name,j,a,d,port])=>{
+ const b=document.createElement("button"); b.textContent=name;
+ b.addEventListener("click",()=>{el("j").value=j;el("a").value=a;el("d").value=d;el("port").value=port;update()});
+ el("presets").appendChild(b);
+});
+for(let id of ["a","d","j","port"]) el(id).addEventListener("input",update);
+const labels=(v,n=4)=>(Math.abs(v)<.5*10**(-n)?0:v).toFixed(n);
+function pair(j,a,d){
+ const A=j*j+d*d-1,B=2*d,r=Math.hypot(A,B);
+ const u=Math.sqrt(Math.max(0,(r+A)/2)), v=(d<0?-1:1)*Math.sqrt(Math.max(0,(r-A)/2));
+ return [[u,-a+v],[-u,-a-v]];
+}
+// 多项式按幂次从低到高储存。在导数根分出的单调区间内二分，无需将峰位吸附到扫频网格。
+function times(u,v){
+ let a=new Array(u.length+v.length-1).fill(0);
+ u.forEach((s,i)=>v.forEach((t,j)=>a[i+j]+=s*t));return a;
+}
+const diff=u=>u.slice(1).map((s,i)=>s*(i+1));
+const val=(u,x)=>u.reduceRight((s,k)=>s*x+k,0);
+function roots(u){
+ while(u.length>1 && Math.abs(u[u.length-1])<1e-14)u.pop();
+ if(u.length<2)return [];
+ if(u.length===2)return [-u[0]/u[1]];
+ let R=1+Math.max(...u.slice(0,-1).map(x=>Math.abs(x/u[u.length-1])));
+ let marks=[-R,...roots(diff(u)).filter(x=>x> -R&&x<R),R], w=[];
+ for(let i=0;i<marks.length-1;i++){
+  let l=marks[i],r=marks[i+1],fl=val(u,l),fr=val(u,r);
+  if(Math.abs(fl)<1e-13)w.push(l);
+  if(fl*fr>=0)continue;
+  for(let t=0;t<75;t++){let m=(l+r)/2;if(val(u,m)*fl<=0)r=m;else l=m}
+  w.push((l+r)/2);
+ }
+ return w.sort((x,y)=>x-y).filter((x,i,arr)=>!i||x-arr[i-1]>1e-7);
+}
+function model(j,a,d,port){
+ const w=pair(j,a,d), margin=-Math.max(w[0][1],w[1][1]);
+ const A=j*j+d*d-1, B=2*d, p=a*a-A, q=-a*B;
+ const F=[(A+a*a)**2+B*B,4*q,2*p,0,1];
+ const N=port==="21"?[j*j]:port==="11"?[d*d+(1+a)**2,2*d,1]:[d*d+(1-a)**2,-2*d,1];
+ const left=times(diff(N),F);
+ const dy=times(N,diff(F)).map((v,i)=>(left[i]||0)-v);
+ const zeros=roots(dy.slice());
+ const maxima=zeros.filter((x,i,t)=>val(dy,i?(x+t[i-1])/2:x-1)>0 && val(dy,i<t.length-1?(x+t[i+1])/2:x+1)<0);
+ const stable=margin>1e-10;
+ const power=x=>val(N,x)/((x*x-a*a-A)**2+(2*a*x-B)**2);
+ return {w,margin,stable,peaks:stable?maxima:[],power,
+  jc:Math.sqrt((1-a*a)*(1+d*d/a/a)),jt:Math.sqrt(1+a*a-d*d+3*Math.abs(a*d)**(2/3))};
+}
+const L=52,R=511,T=30,E=252;
+const line=(x1,y1,x2,y2,color,width=1,extra='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'" '+extra+'/>';
+const txt=(x,y,s,col='#526b7d',anchor='middle',size=13)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="'+col+'">'+s+'</text>';
+const path=(s,c,width=2)=>'<path d="'+s+'" fill="none" stroke="'+c+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round"/>';
+function frame(xlo,xhi,ylo,yhi,xt,yt,vertical,horizontal,shade=false){
+ const X=x=>L+(R-L)*(x-xlo)/(xhi-xlo),Y=y=>E-(E-T)*(y-ylo)/(yhi-ylo);
+ let s=txt(L,17,vertical,'#375468','start',14);
+ if(shade)s+='<rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(Y(0)-T)+'" fill="#fdf0e9"/>';
+ for(let x of xt){s+=line(X(x),T,X(x),E,'#e1e8e9')+txt(X(x),E+21,x)}
+ for(let y of yt){s+=line(L,Y(y),R,Y(y),y===0?'#8a9ea5':'#dfe7e9')+txt(L-9,Y(y)+5,y,'#526b7d','end')}
+ s+=line(L,E,R,E,'#8a9ea5')+line(L,T,L,E,'#8a9ea5')+txt((L+R)/2,300,horizontal,'#375468','middle',14);
+ return {s,X,Y};
+}
+function showPoles(a,d,w){
+ let {s,X,Y}=frame(-1.8,1.8,-2,1,[-1.5,-1,-.5,0,.5,1,1.5],[-2,-1.5,-1,-.5,0,.5,1],"虚部 Im z / β","实部 Re z / β",true);
+ s+=txt(L+10,T+21,'增长区','#a94426','start')+txt(L+10,E-12,'衰减区','#096b61','start');
+ for(let k=0;k<2;k++){
+  let trail="";
+  for(let n=0;n<=650;n++){
+   const [x,y]=pair(.5+n*.002,a,d)[k];trail+=(n?'L':'M')+X(x).toFixed(2)+','+Y(y).toFixed(2);
+  }
+  s+=path(trail,'#7994ac',2.2);
+ }
+ for(let [x,y] of w){
+  s+=line(X(x),Y(y),X(x),Y(0),'#a2571b',1.2,'stroke-dasharray="4 4"');
+  s+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="5.6" stroke="white" stroke-width="1.6" fill="#aa500c"/>';
+ }
+ if(w[0][0]===0&&w[0][1]===w[1][1])s+='<circle cx="'+X(0)+'" cy="'+Y(-a)+'" r="9.5" stroke="#aa500c" stroke-width="1.5" fill="none"/>'+txt(X(0)+16,Y(-a)+5,'EP','#aa500c','start',15);
+ el("poles").innerHTML=s;
+ el("poletext").textContent=w.map(([x,y])=>labels(x)+(y< -5e-5?" − ":" + ")+labels(Math.abs(y))+"i").join("　与　");
+}
+function showSpectrum(m){
+ const {power,w,peaks,margin,stable}=m;
+ const scale=Math.max(2.15,...peaks.map(x=>Math.abs(x)+.2));
+ let {s,X,Y}=frame(-scale,scale,0,1.06,[-2,-1.5,-1,-.5,0,.5,1,1.5,2],[0,.2,.4,.6,.8,1],"功率 / 最大功率","相对中心的实频偏移 x / β");
+ if(!stable){
+  s+='<rect x="91" y="103" width="384" height="69" rx="8" fill="#fff4e9"/>';
+  s+=txt(283,131,"稳定条件不满足","#97452c","middle",16)+txt(283,156,"线性稳态扫频解不再适用","#934824","middle",14);
+  el("peaktext").textContent="增大耦合、减小失谐，或增加平均衰减。";
+ }else{
+  const ref=Math.max(...peaks.map(power));
+  for(const [x] of w)s+=line(X(x),T,X(x),E,'#ad5811',1.6,'stroke-dasharray="5 4"');
+  const xx=Array.from({length:1101},(_,i)=>-scale+2*scale*i/1100);
+  for(let x of peaks){
+   xx.push(x);
+   for(let i=1;i<=80;i++)xx.push(x+i*margin/12,x-i*margin/12);
+  }
+  const trace=xx.filter(x=>Math.abs(x)<=scale).sort((x,y)=>x-y).map((x,i)=>(i?'L':'M')+X(x).toFixed(2)+','+Y(power(x)/ref).toFixed(2)).join('');
+  s+=path(trace,'#096b61',2.4);
+  for(let x of peaks)s+='<rect x="-4.4" y="-4.4" width="8.8" height="8.8" fill="#096b61" stroke="#fff" stroke-width="1.5" transform="translate('+X(x)+' '+Y(power(x)/ref)+') rotate(45)"/>';
+  el("peaktext").textContent="峰位 x / β　"+peaks.map(v=>labels(v)).join("　与　")+"　·　"+peaks.length+" 个局部极大值";
+ }
+ el("spectrum").innerHTML=s;
+}
+function update(){
+ const j=Number(el('j').value),a=Number(el('a').value),d=Number(el('d').value),port=el('port').value;
+ const m=model(j,a,d,port),{w,margin,peaks,stable,jc,jt}=m;
+ const ep=j===1&&d===0;
+ for(let id of ['a','j','d'])el('v'+id).textContent=labels(Number(el(id).value),3);
+ document.querySelectorAll('#presets button').forEach((btn,i)=>{
+  const [,jj,aa,dd,pp]=presets[i];
+  btn.setAttribute("aria-pressed",String(j===jj&&a===aa&&d===dd&&port===pp));
+ });
+ const split=Math.abs(w[0][0]-w[1][0]);
+ el('eig').textContent=labels(split);
+ el('sep').textContent=!stable?'—':peaks.length>1?labels(peaks.at(-1)-peaks[0]):'单峰';
+ el('margin').textContent=labels(margin);
+ const same=port!=='21'&&d===0, u=(1+(port==='11'?a:-a))**2;
+ const boundary=same?Math.sqrt(1-a*a-u+Math.sqrt(u*u+4*a*a*u)):jt;
+ el('lastlabel').textContent=same?'同端读出双峰边界 J / β':port==='21'?'交叉读出双峰边界 J / β':'交叉读出边界（参考）';
+ el('threshold').textContent=labels(boundary);
+ el('status').classList.toggle('warn',!stable);
+ el('story').classList.toggle('warn',!stable);
+ el('status').textContent=!stable?(margin< -1e-10?'有增长模态':'零净阻尼边界'):ep?'稳定 · 二阶 EP':'稳定 · '+(peaks.length===1?'单峰':'双峰');
+ let note='';
+ if(!stable)note='当前耦合未超过稳定边界，低衰减支已经到达或越过实轴。若实物仍出现有限振幅，需检查增益饱和、非线性与反馈控制。';
+ else if(ep)note='两根在复平面合并，模态衰减率仍为 '+labels(a,3)+'。'+(port==='21'?'此端口的功率是平方洛伦兹谱，半高全宽为 '+labels(2*a*Math.sqrt(Math.sqrt(2)-1))+'。':'自读出的分子随频率变化，线宽不再服从纯平方洛伦兹公式。');
+ else if(port!=='21')note='改变端口只改变响应分子。'+(same?'当前同端读出双峰边界为 '+labels(boundary)+'，交叉读出为 '+labels(jt)+'。':'失谐下同端读出的峰位用整个响应求解，上方显示交叉读出的参考边界。');
+ else if(margin<.06)note='低衰减模态使峰变窄，稳态建立也更慢。实际扫频时应相应延长每点的驻留时间。';
+ else if(peaks.length===1&&split>1e-7)note='两个极点的实部已分离，功率曲线仍只有一个峰。峰位由整个传递函数决定。';
+ else if(peaks.length===1)note='两个极点的实部相同，衰减率不同。复频率平面仍能区分这两个模态。';
+ else note='两峰可见。图中的菱形标记实际功率峰，橙色虚线表示复极点实部。直接用峰距反演耦合会带来模型偏差。';
+ el('story').textContent=note+'　当前稳定边界 J / β = '+labels(jc)+'。'+(d!==0?' 失谐非零，仅扫描实耦合无法到达 EP。':' 零失谐下，EP 位于 J / β = 1。');
+ showPoles(a,d,w);showSpectrum(m);
+}
+update();
+</script>
+</html>
