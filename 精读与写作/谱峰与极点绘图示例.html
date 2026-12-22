@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双模谐振器 · 谱峰与极点绘图练习</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5f2;color:#173139;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;margin:auto;max-width:1240px;padding:30px 4% 70px}a{color:#006a65;text-underline-offset:4px}header,.bar,.numbers{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header{font-size:14px}header span{letter-spacing:.05em;color:#785231}h1,h2{margin:14px 0 4px;font:650 clamp(25px,3.5vw,38px)/1.4 Georgia,"Songti SC",SimSun,serif}h2{font-size:22px}p{margin:7px 0}.sheet{margin:22px 0 16px;background:white;border:1px solid #c9d6d1;border-radius:9px;padding:17px}.bar{justify-content:flex-start}label,button{font-size:15px;font-weight:600}label{min-width:123px}input{flex:1;min-width:135px;accent-color:#00706b}button{background:#f1f6f4;color:#005e58;border:1px solid #a7c2ba;padding:8px 11px;border-radius:5px;cursor:pointer}button:hover,button:focus-visible{border-color:#007069;outline:1px solid #08736d}.primary{background:#005e58;color:#fff}.scroll{overflow:auto}svg{display:block;width:100%;height:auto;min-width:755px}.numbers{border-top:1px solid #dce5e3;padding:11px 8px 0;font-size:14px}.numbers strong{font-size:19px;color:#075e5b;margin-left:6px;font-variant-numeric:tabular-nums}#caption{padding:13px 16px;background:#ecf2ee;border-left:4px solid #006a65;font-size:15px}.text{max-width:960px}summary{cursor:pointer;color:#006a65;font-weight:650}details{margin-top:20px}.eq{overflow-x:auto;padding:12px 16px;background:#fff;font:18px/1.8 Cambria,serif}small{color:#526669}@media print{body{max-width:none;padding:0}.bar,header{display:none}svg{min-width:0}.sheet{padding:0}}
+</style>
+<header><span>绘图练习　/　解析模型生成　·　无实验数据</span><a href="论文对读.html#J012+J013">对读两篇 Nature 论文 ↗</a></header>
+<h1>响应出现双峰时，极点走到了哪里？</h1>
+<p>移动耦合强度，先读左图中的两个峰，再沿右侧两图的竖线读出极点实部和衰减率。所有频率与速率均以第一模的振幅衰减率为单位。</p>
+<div class="sheet"><div class="bar"><label for="g">耦合 g = <output id="val">0.40</output></label><input id="g" type="range" min="0" max="1.2" step=".01" value=".40"><button data-g=".20">合并前</button><button data-g=".40">奇异点</button><button data-g=".90">合并后</button><button class="primary" id="save">导出 SVG</button></div>
+<div class="scroll" id="plot"></div><div class="numbers" id="metrics" aria-live="polite"></div></div>
+<div class="text"><h2>随参数变化的示例图注</h2><p id="caption"></p>
+<h2>把这张图用到实验论文里</h2>
+<p>第一步，保留仪器实测幅相、背景与频率分辨率。对测量链有直通路径的器件，将背景项和相位延迟写进传输函数。第二步，同步拟合两个正交分量，在另外的面板给残差和置信区间。第三步，报告复极点和模态向量的判据，并检验结果是否依赖拟合窗口。若研究 CP，另写清临界量的定义和测法。</p>
+<p>此处的绿线表示给定端口响应，橙色空心圆只标局部极大值，蓝色菱形只标极点。右侧两幅图共用参数轴和竖线。加入实测数据时，可把独立测量画成点，把模型保留为线，并在图例中区分二者。</p>
+<details open><summary>公式、单位与适用条件</summary>
+<p>两个模态裸频相同，耦合为实数，激励和读出都在第一模。采用 exp(−iωt) 约定，δ 是相对裸频的角频率偏移，γ₁ = 1，γ₂ = 0.2，均表示振幅衰减率。忽略直通、非线性和噪声。以下是为本练习设定的无量纲模型。</p>
+<div class="eq">H(δ) = (γ₂ − iδ) / [(γ₁ − iδ)(γ₂ − iδ) + g²]<br>δ<sub>±</sub> = −i(γ₁ + γ₂)/2 ± √[g² − (γ₁ − γ₂)²/4]</div>
+<p>将 |H|² 写成 x = δ² 的函数，令导数为零，取 x ≥ 0 内的最大值，可得下式。图 a 的圆点按解析式定位，曲线在 −2 至 2 间等距采样 801 点。</p>
+<div class="eq">δ<sub>峰</sub>² = max{0, g √[g² + 2γ₂(γ₁ + γ₂)] − γ₂²}</div>
+<p>当 g = 0.40 时，双模矩阵的两个本征值相同，减去该本征值乘单位阵后秩为 1，只有一个线性无关的本征矢。此时 |H| 的两个峰却在 δ ≈ ±0.529 处。g = 0 时，第二模与测量端口解耦，图 b、c 仍显示系统的两个本征值，其中一个在 H 中被约去。</p>
+</details><p><small>本页为原创教学示意。问题来自 <a href="论文对读.html#J012">J012 的谱峰与本征值分析</a>，端口、数值和模型均在本页独立设定。图中未使用该文数据，不宜把此处参数代入实际器件。</small></p></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const k=.4,avg=.6,fg='#173139',teal='#007369',gold='#b35123',blue='#405897',grid='#dbe5e4';
+const pol=g=>Math.sqrt(Math.max(0,g*g-k*k)),loss=g=>Math.sqrt(Math.max(0,k*k-g*g)),pk=g=>Math.sqrt(Math.max(0,g*Math.sqrt(g*g+.48)-.04));
+function amp(d,g){return Math.hypot(.2,d)/Math.hypot(.2+g*g-d*d,1.2*d)}
+const f=x=>x.toFixed(3);
+function render(){
+ const g=Number($('g').value),r=pol(g),l=loss(g),p=pk(g);
+ $('val').textContent=g.toFixed(2);
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" width="1110" height="440" viewBox="0 0 1110 440" role="img" aria-label="双模系统的端口响应、复极点实部和衰减率" style="font:15px Arial, Microsoft YaHei, sans-serif;fill:'+fg+';background:white"><rect width="1110" height="440" fill="white"/>';
+ const text=(x,y,s,a='middle',style='')=>{svg+='<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" '+style+'>'+s+'</text>'};
+ const line=(x,y,x2,y2,c=grid,d='')=>{svg+='<path d="M'+x+' '+y+'L'+x2+' '+y2+'" stroke="'+c+'" stroke-width="1.2" '+(d?'stroke-dasharray="'+d+'"':'')+'/>'};
+ const mark=(x,y,col,isPeak=false)=>{svg+=isPeak?'<circle cx="'+x+'" cy="'+y+'" r="5.4" stroke="'+col+'" stroke-width="2.4" fill="white"/>':'<path d="M'+x+' '+(y-6)+'l6 6 -6 6 -6 -6Z" fill="'+col+'" stroke="#fff" stroke-width="1"/>'};
+ const panel=(i,title,axis,yLabel,xs,ys,xmin,xmax,ymin,ymax)=>{
+  const L=67+i*366,R=L+274,T=90,B=340,X=v=>L+(v-xmin)/(xmax-xmin)*(R-L),Y=v=>B-(v-ymin)/(ymax-ymin)*(B-T);
+  text(L-42,43,'abc'[i],'start','font-size="24" font-weight="bold"');text(L,43,title,'start','font-size="19" font-weight="bold"');
+  text(L,77,yLabel,'start','font-size="15"');
+  for(const x of xs){line(X(x),T,X(x),B);text(X(x),B+23,x)}
+  for(const y of ys){line(L,Y(y),R,Y(y));text(L-9,Y(y)+5,y,'end')}
+  line(L,B,R,B,fg);line(L,T,L,B,fg);text((L+R)/2,391,axis);
+  if(i){line(X(k),T,X(k),B,'#8c6d54','4 4');text(X(k),T-12,'EP','middle','fill="#865839"');line(X(g),T,X(g),B,fg,'2 3')}
+  const curve=(fun,col,dash='')=>{
+   let path='';
+   const N=i?600:800;
+   for(let j=0;j<=N;j++){const v=xmin+(xmax-xmin)*j/N;path+=(j?'L':'M')+X(v).toFixed(2)+' '+Y(fun(v)).toFixed(2)}
+   svg+='<path d="'+path+'" fill="none" stroke="'+col+'" stroke-width="2.6" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
+  };
+  if(!i){curve(d=>amp(d,g),teal);for(const x of (p?[p,-p]:[0]))mark(X(x),Y(amp(x,g)),gold,true)}
+  else{for(const s of [-1,1]){let fn=i===1?v=>s*pol(v):v=>avg+s*loss(v);curve(fn,blue,s===1?'6 4':'');mark(X(g),Y(fn(g)),blue)}}
+ };
+ panel(0,'第一模端口响应','频率偏移 δ','|H|',[-2,-1,0,1,2],[0,.25,.5,.75,1],-2,2,0,1.05);
+ panel(1,'系统极点的实部','耦合 g','Re δ±',[0,.4,.8,1.2],[-1,-.5,0,.5,1],0,1.2,-1.2,1.2);
+ panel(2,'两个模态的衰减率','耦合 g','−Im δ±',[0,.4,.8,1.2],[0,.2,.4,.6,.8,1],0,1.2,0,1.06);
+ mark(70,421,gold,true);text(83,426,'响应峰值','start');mark(209,421,blue);text(223,426,'当前系统极点','start');text(452,426,'g = '+g.toFixed(2),'start');text(1071,426,'双模解析模型　·　无量纲示意，非实测数据','end','fill="#5b6c70"');
+ $('plot').innerHTML=svg+'</svg>';
+ $('metrics').innerHTML=['谱峰间隔','极点实部分裂','两衰减率之差'].map((t,i)=>'<span>'+t+'<strong>'+f(2*[p,r,l][i])+'</strong></span>').join('');
+ $('caption').textContent='图　等裸频双模系统的端口响应与本征值演化（解析模型）。a，g = '+g.toFixed(2)+' 时，第一模端口的幅值响应'+(p?'在 δ = ±'+f(p)+' 处出现两个极大值':'在 δ = 0 处达到极大值')+'。b、c，沿同一耦合轴给出复本征值实部与振幅衰减率，棕色虚线标记 g = 0.40。当前实部分裂为 '+f(2*r)+'，两模衰减率分别为 '+f(avg-l)+' 和 '+f(avg+l)+'。'+(g===k?'此时本征值和本征矢合并，端口仍能分辨双峰。':g<k?'两模实部相同，衰减率不同。':'两模实部分开，衰减率相同。');
+}
+$('g').oninput=render;
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{$('g').value=b.dataset.g;render()});
+$('save').onclick=()=>{const url=URL.createObjectURL(new Blob([$('plot').innerHTML],{type:'image/svg+xml;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='双模解析示意-g'+Number($('g').value).toFixed(2)+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};
+render();
+</script></html>

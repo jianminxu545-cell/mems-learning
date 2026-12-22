@@ -1,2 +1,3 @@
 # Preserve the upstream source bytes and the offline data files.
 * -text
+*.pdf binary

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>响应提高后，等效输入噪声如何变化？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172c3d;background:#f4f6f8;font:16px/1.7 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}main{width:min(1260px,96%);margin:28px auto;padding:clamp(16px,3vw,38px);background:#fff;border-top:4px solid #136b6b}header,.actions,.legend,fieldset{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between}h1{margin:12px 0 7px;font-size:clamp(23px,3vw,34px);line-height:1.35;letter-spacing:-.02em}p{margin:6px 0 12px}.eyebrow,.caption{font-size:14px;color:#516576}.eyebrow{font-weight:600;color:#136b6b}.warn{font-size:14px;color:#804522;background:#fff4e7;padding:3px 10px}button,fieldset label{font:inherit;font-size:15px;padding:6px 14px;border:1px solid #b6c6ce;border-radius:5px;color:#1f3d50;background:white;cursor:pointer}button:hover,fieldset label:hover{background:#f1f7f7}button:focus-visible,fieldset label:focus-within{outline:3px solid #db904c;outline-offset:3px}fieldset{border:0;padding:0;margin:0;gap:8px}fieldset label:has(input:checked){background:#e8f4f2;border-color:#136b6b;color:#104e4f;font-weight:600}input{accent-color:#116766}fieldset input{margin:0 5px 0 0;vertical-align:-1px}.actions{justify-content:space-between;border-top:1px solid #dee6eb;padding-top:18px;margin:20px 0 10px}.legend{justify-content:center;font-size:14px;color:#405867;gap:24px;margin:12px 0}.legend span:before{content:'';display:inline-block;vertical-align:middle;width:25px;border-top:3px solid #16756f;margin-right:7px}.legend .ref:before{border-top:2px dashed #758594}.legend .pt:before{border:0;width:10px;height:10px;background:#ae4a1a;border-radius:50%}.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.panels svg{width:100%;display:block;cursor:crosshair;touch-action:pan-y}.controls{background:#eff5f6;padding:14px 22px;display:flex;align-items:center;gap:20px}.controls input{min-width:100px;flex:1}output{color:#144f50;font-weight:700}#result{padding:10px 0 0;min-height:42px}details{border-top:1px solid #dce6e9;margin-top:12px;padding-top:12px}summary{cursor:pointer;font-weight:600}#formula{font:19px/1.8 Cambria,'Times New Roman',serif;color:#104e4f}footer{font-size:14px;border-top:1px solid #dee6eb;margin-top:16px;padding-top:14px;color:#455c69}strong{color:#193a4b}@media(max-width:920px){.panels{grid-template-columns:1fr}.panels svg{max-width:500px;margin:auto}.legend{gap:10px}.controls{position:sticky;bottom:0;gap:10px;padding:8px}.controls label{font-size:14px}}@media print{main{margin:auto;width:100%;padding:12px}.actions,.controls{display:none}.panels{grid-template-columns:repeat(3,1fr)}body{background:white;font-size:13px}svg{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="eyebrow">MEMS 研究笔记　/　图表练习 01</span><span class="warn">假设教学数据，非论文实测值</span></header>
+<h1>响应提高后，等效输入噪声如何变化？</h1>
+<p>假设用频移测量加速度。在同一条偏置轴上，对比局部响应斜率、输出频率噪声和折算到输入端的加速度噪声。三幅图均在 10 Hz 分析频率下比较，C 图的数值越低越好。</p>
+<div class="actions">
+<fieldset aria-label="输出噪声与响应斜率的关系">
+<label><input name="case" type="radio" value="1" checked>同等放大</label>
+<label><input name="case" type="radio" value="0.5">噪声上升较慢</label>
+<label><input name="case" type="radio" value="1.5">噪声上升更快</label>
+</fieldset>
+<button id="save" type="button">下载当前三联图 · SVG</button></div>
+<div class="legend"><span>模型曲线</span><span class="ref">零偏置基准</span><span class="pt">当前偏置</span></div>
+<div class="panels" id="plots"></div>
+<div class="controls"><label for="bias">归一化偏置 b</label><input id="bias" type="range" min="0" max="100" value="80" step="1"><output id="pos" for="bias">0.80</output></div>
+<p id="result" aria-live="polite"></p>
+<p class="caption">拖动滑块或点击任一图选点。切换情形时纵轴尺度保持固定。虚线均为本图在 b＝0 时的基准，C 图在同等放大时与虚线重合。</p>
+<details open><summary>如何从 A、B 得到 C</summary>
+<p>以参考电压 U₀ 归一化偏置，b＝U/U₀。设增益 G 随偏置呈二次增长，用指数 p 表示噪声随增益变化的快慢。R 为频率对加速度的局部响应斜率绝对值，N<sub>f</sub> 和 N<sub>a</sub> 均为单边幅谱密度。</p>
+<p id="formula"></p>
+<p>R 的单位为 Hz/(m/s²)，N<sub>f</sub> 的单位为 mHz/√Hz。两者相除时，频率单位相消，毫赫兹中的 10⁻³ 使结果直接以 (mm/s²)/√Hz 表示。例如，8 Hz/(m/s²) 与 4 mHz/√Hz 对应 0.5 (mm/s²)/√Hz。</p>
+</details>
+<footer><strong>实验图怎么画</strong>　同一偏置点用已知小信号标定斜率，再以同一读出链测量无输入噪声，保留重复试验的误差条和分析频率。若要报告带内均方根噪声，需对输入等效幅谱密度的平方在目标频带积分后开方。单个频点不能给出检测限。<br>阅读线索　H014 的加速度读出与 H024 的原子磁力计。这里借鉴两篇论文对响应与噪声的比较方法，采用独立构造的示例函数，不拟合任何器件或奇异点。</footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const W=382,H=336,L=52,R=360,T=79,B=276;
+const plotInfo=[
+ ['A','响应斜率 |R|','Hz/(m/s²)',10],
+ ['B','输出频率噪声 Nf','mHz/√Hz',20],
+ ['C','输入等效噪声 Na','(mm/s²)/√Hz',2.5]
+];
+const ink='#18394b',teal='#16756f',amber='#ae4a1a';
+const font='Segoe UI, Microsoft YaHei, sans-serif';
+function values(b,p){
+ const g=1+3*b*b, slope=2*g, noise=2*Math.pow(g,p);
+ return [slope,noise,noise/slope];
+}
+const fmt=x=>x.toFixed(2);
+const line=(x,y,u,v,c,w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+(d||'none')+'"/>';
+const txt=(x,y,t,sz=13,col=ink,anchor='start',wt=400)=>'<text x="'+x+'" y="'+y+'" font-size="'+sz+'" font-weight="'+wt+'" text-anchor="'+anchor+'" fill="'+col+'">'+t+'</text>';
+function panel(i,b,p){
+ const [tag,name,unit,cap]=plotInfo[i],x=v=>L+v*(R-L),y=v=>B-v/cap*(B-T);
+ const val=values(b,p)[i],ref=values(0,p)[i];
+ let s=txt(11,27,tag,20,teal,'start',700)+txt(40,27,name,17,ink,'start',600)+txt(R,27,fmt(val),20,amber,'end',700)+txt(L,58,unit,14,'#435c6b');
+ for(let n=0;n<=5;n++){
+  const v=cap*n/5,Y=y(v),X=x(n/5);
+  s+=line(L,Y,R,Y,'#dce5e7')+txt(L-9,Y+5,String(v),13,ink,'end');
+  s+=line(X,B,X,B+5,ink)+txt(X,B+22,(n/5).toFixed(1),13,ink,'middle');
+ }
+ s+=line(L,B,R,B,ink)+line(L,B,L,T,ink)+txt((L+R)/2,H-9,'归一化偏置 b',14,ink,'middle');
+ s+=line(L,y(ref),R,y(ref),'#758594',2,'6 5');
+ const pts=Array.from({length:201},(_,j)=>fmt(x(j/200))+','+fmt(y(values(j/200,p)[i]))).join(' ');
+ s+='<polyline points="'+pts+'" fill="none" stroke="'+teal+'" stroke-width="3" stroke-linejoin="round"/>';
+ if(i===2&&p===1)s+=line(L,y(ref),R,y(ref),'#ebf6f4',1.4,'6 5');
+ s+=line(x(b),B,x(b),y(val),amber,1.5,'3 3');
+ return s+'<circle cx="'+x(b)+'" cy="'+y(val)+'" r="5.5" fill="'+amber+'" stroke="#fff" stroke-width="1.8"/>';
+}
+function state(){
+ const r=document.querySelector('input[name="case"]:checked');
+ return {p:Number(r.value),b:Number(el('bias').value)/100,label:r.parentElement.textContent.trim()};
+}
+function draw(){
+ const {p,b}=state(),v=values(b,p),g=v[0]/2;
+ el('pos').value=fmt(b);
+ el('plots').innerHTML=plotInfo.map((info,i)=>'<svg viewBox="0 0 '+W+' '+H+'" font-family="'+font+'" role="img" aria-label="'+info[1]+' '+fmt(v[i])+' '+info[2]+'">'+panel(i,b,p)+'</svg>').join('');
+ el('formula').innerHTML='G = 1 + 3b²　　R = 2G　　N<sub>f</sub> = 2G<sup>p</sup>　　N<sub>a</sub> = N<sub>f</sub>/R = G<sup>p−1</sup>　　p = '+p;
+ const change=p===1?'保持不变':p<1?'降低 '+(100*(1-v[2])).toFixed(1)+'%':'增加 '+(100*(v[2]-1)).toFixed(1)+'%';
+ el('result').textContent=b===0?'当前选中零偏置基准，三种情形的等效输入噪声均为 1.00 (mm/s²)/√Hz。':'与零偏置相比，响应斜率为原来的 '+fmt(g)+' 倍，输出噪声为原来的 '+fmt(v[1]/2)+' 倍，输入等效噪声'+change+'。';
+}
+function exportSvg(){
+ const {p,b,label}=state();
+ const blocks=plotInfo.map((_,i)=>'<g transform="translate('+(24+i*W)+' 111)">'+panel(i,b,p)+'</g>').join('');
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="1194" height="527" viewBox="0 0 1194 527" font-family="'+font+'"><rect width="100%" height="100%" fill="white"/>'
+ +txt(34,39,'响应斜率与输入等效噪声',24,ink,'start',700)+txt(1160,39,'假设教学数据 · 非论文实测值',16,amber,'end')
+ +txt(34,81,label+'　p = '+p+'　b = '+fmt(b)+'　分析频率 10 Hz',16)
+ +line(695,75,723,75,teal,3)+txt(732,80,'模型曲线',14)+line(819,75,846,75,'#758594',2,'6 5')+txt(855,80,'零偏置基准',14)
+ +'<circle cx="970" cy="75" r="5" fill="'+amber+'"/>'+txt(982,80,'当前偏置',14)+line(34,102,1160,102,'#dce5e7')+blocks
+ +line(34,465,1160,465,'#dce5e7')+txt(34,500,'G = 1 + 3b²　　 R = 2G　　 Nf = 2G^p　　 Na = Nf / R　　 ·　　 B、C 均为单边幅谱密度。',16)+'</svg>';
+}
+document.querySelectorAll('input[name="case"]').forEach(r=>r.addEventListener('change',draw));
+el('bias').addEventListener('input',draw);
+el('plots').addEventListener('click',e=>{
+ const svg=e.target.closest('svg');if(!svg)return;
+ const box=svg.getBoundingClientRect(),x=(e.clientX-box.left)*W/box.width;
+ el('bias').value=Math.round(100*Math.max(0,Math.min(1,(x-L)/(R-L))));draw();
+});
+el('save').addEventListener('click',()=>{
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([exportSvg()],{type:'image/svg+xml;charset=utf-8'}));
+ a.download='响应与噪声_'+state().label+'_b'+fmt(state().b)+'.svg';a.href=url;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+});
+draw();
+</script>
+</body>
+</html>
